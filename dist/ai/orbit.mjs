@@ -3,7 +3,8 @@ import {corpus} from './corpus.mjs';
 import {byId as $, element, readStored, row} from './ui.mjs';
 
 const storageKey = 'orbit-demo-sources-v1';
-const saved = readStored(storageKey, []);
+const stored = readStored(storageKey, []);
+const saved = Array.isArray(stored) ? stored.filter(entry => Array.isArray(entry) && typeof entry[1]?.id === 'string' && typeof entry[1]?.text === 'string') : [];
 let knowledge = createKnowledgeBase([...corpus.filter(doc => !saved.some(([, source]) => source.id === doc.id)), ...saved.map(([, doc]) => doc)]);
 const conversation = [];
 const server = location.pathname === '/orbit.html' && new URLSearchParams(location.search).get('mode') === 'server';
@@ -26,21 +27,23 @@ async function refresh() {
 }
 function clear() {
   conversation.length = 0;
+  $('ask-state').hidden = true;
   $('conversation').replaceChildren();
   $('trace').replaceChildren();
 }
-async function exclusive(task) {
+async function exclusive(task, errorTarget = 'ingest-state') {
   if (busy) return;
   busy = true;
   const controls = [...document.querySelectorAll('#ask button,#ingest-form button,#role,#department,[data-query],#clear-chat')];
   controls.forEach(control => { control.disabled = true; });
-  try { await task(); } catch (error) { $('ingest-state').textContent = error.message; }
+  try { await task(); } catch (error) { $(errorTarget).hidden = false; $(errorTarget).textContent = error.message; }
   finally { controls.forEach(control => { control.disabled = false; }); busy = false; }
 }
 async function ask(question) {
   const lastSupported = conversation.findLast(turn => turn.result.evidence.length);
   const previous = lastSupported ? lastSupported.question + ' ' + lastSupported.result.evidence[0].title : '';
-  const input = {question, department: department(), previous};
+  $('ask-state').hidden = true;
+  const input = {question, department: department(), previous, previousDocument: lastSupported?.result.evidence[0].id};
   const result = server ? await request('ask', input) : knowledge.ask(auth(), input);
   conversation.push({question, result});
   if (conversation.length > 20) conversation.shift();
@@ -61,10 +64,10 @@ async function ask(question) {
     result.usedMemory ? 'Follow-up context applied' : 'Standalone question'
   ].map(text => element('span', text)));
 }
-$('ask').onsubmit = event => { event.preventDefault(); exclusive(() => ask($('question').value.trim())); };
+$('ask').onsubmit = event => { event.preventDefault(); exclusive(() => ask($('question').value.trim()), 'ask-state'); };
 for (const button of document.querySelectorAll('[data-query]')) button.onclick = () => {
   $('question').value = button.dataset.query;
-  exclusive(() => ask(button.dataset.query));
+  exclusive(() => ask(button.dataset.query), 'ask-state');
 };
 for (const id of ['role', 'department']) $(id).onchange = () => { clear(); exclusive(refresh); };
 $('clear-chat').onclick = clear;

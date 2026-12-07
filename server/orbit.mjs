@@ -61,7 +61,15 @@ export function buildOrbitServer({path, users}) {
       response.end(JSON.stringify(data));
     };
     try {
-      const url = new URL(request.url, 'http://localhost');
+      const host = request.headers.host || '';
+      if (!/^(?:127\.0\.0\.1|localhost|\[::1\])(?::[0-9]{1,5})?$/i.test(host)) {
+        return reply(403, {error:'Use a loopback workspace address.'});
+      }
+      const origin = 'http://' + host.toLowerCase();
+      if (request.headers.origin && request.headers.origin !== origin) {
+        return reply(403, {error:'Same-origin requests only.'});
+      }
+      const url = new URL(request.url, origin);
       if (!url.pathname.startsWith('/api/orbit/')) {
         if (request.method !== 'GET' || request.headers['sec-fetch-site'] === 'cross-site') return reply(404, {error:'Not found.'});
         const route = url.pathname === '/' ? '/orbit.html' : url.pathname;

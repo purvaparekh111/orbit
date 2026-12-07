@@ -69,3 +69,14 @@ test('Orbit HTTP rejects unauthenticated and cross-origin requests and persists 
     await rm(temp,{recursive:true,force:true});
   }
 });
+
+test('Orbit refuses seed ID collisions and rechecks scoped follow-up evidence', () => {
+  const kb = createKnowledgeBase();
+  assert.throws(() => kb.ingest(admin, {...doc, id:'retention'}), /built-in sources/);
+  const successful = kb.ask(admin, {question:'What is the database snapshot retention?'});
+  assert.equal(successful.evidence[0].id, 'retention');
+  const followup = {question:'And what about it?', previousDocument:'retention'};
+  assert.equal(kb.ask(admin, followup).evidence[0].id, 'retention');
+  assert.equal(kb.ask(staff, followup).status, 'abstained');
+  assert.equal(kb.ask(admin, {...followup, question:'What about satellite fuel?' }).status, 'abstained');
+});

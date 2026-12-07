@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Ingest policy documents and ask questions over the active versions, with passage-level citations and follow-up context."><title>Orbit · Purvaa Parekh</title><link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/engineering.css"><script type="module" src="/ai/orbit.mjs"></script></head>
-<body class="shell orbit"><nav aria-label="Project navigation"><a class="brand" href="https://purvaa-parekh-ai-engineer.jammytrillium4.chatgpt.site/"><span>PP</span>Purvaa Parekh</a><div class="links"><a href="https://purvaa-parekh-ai-engineer.jammytrillium4.chatgpt.site/#projects">All projects</a><a href="https://github.com/purvaparekh111">GitHub</a></div></nav>
+<body class="shell orbit"><nav aria-label="Project navigation"><a class="brand" href="https://purvaa-parekh-ai-engineer.jammytrillium4.chatgpt.site/"><span>PP</span>Purvaa Parekh</a><div class="links"><a href="https://purvaa-parekh-ai-engineer.jammytrillium4.chatgpt.site/#projects">All projects</a><a href="https://github.com/purvaparekh111/orbit">GitHub</a></div></nav>
 <main class="section"><header class="heading"><h1>Orbit</h1><h2>Enterprise Knowledge Intelligence</h2><p>Ingest policy documents and ask questions over the active versions, with passage-level citations and follow-up context.</p></header>
 <div class="workspace">
 
@@ -8,10 +8,10 @@
  <div><h2>Knowledge conversation</h2><p class="small">Answers use extractive passages and abstain when evidence is weak.</p></div>
  <div class="actions"><button data-query="Who approves workspace permissions?">Workspace permissions</button><button data-query="What is the database snapshot retention?">Backup retention</button><button id="clear-chat">Clear conversation</button></div>
  <form id="ask" class="stack"><label>Question<input id="question" maxlength="400" required placeholder="Who approves workspace permissions?"></label><button class="primary">Ask Orbit</button></form>
- <div id="conversation" class="timeline" aria-live="polite"></div><div id="trace" class="metric-bar"></div>
+ <p id="ask-state" role="status" hidden></p><div id="conversation" class="timeline" aria-live="polite"></div><div id="trace" class="metric-bar"></div>
  </section>
  <aside class="panel stack"><h2>Workspace</h2>
- <p class="small" id="orbit-mode">Public demo · synthetic documents and simulated roles. Uploaded text stays on this device.</p>
+ <p class="small" id="orbit-mode">Public demo · sample documents and simulated roles. Uploads are saved in this browser. Use non-sensitive text.</p>
  <label id="role-field">Demo role<select id="role"><option value="staff">Staff</option><option value="admin">Administrator</option></select></label>
  <label>Filter by department<select id="department"><option>All</option><option>Engineering</option><option>Finance</option><option>Security</option><option>Support</option></select></label>
  <div class="metric-bar" id="index-state"></div>
